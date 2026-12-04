@@ -1,90 +1,62 @@
-// make.fun news-image entry: Friday 4 December 2026 in one image.
+// Entry point for the make.fun news-image contest of Friday 4 December 2026.
 //
-// The picture itself is entry.png beside this file; draw.py in this
-// repository is the program that drew it. This entrypoint's whole job is
-// to place those exact bytes at /output/entry.png, unchanged, every run:
-// the grader runs the program twice and both runs must write the same bytes.
+// The entry is the picture in entry.png beside this file, drawn by draw.py
+// at build time. This program's single job is to deliver those exact bytes
+// to the grader's output path, unchanged on every run: the grader runs the
+// program twice and expects byte-identical output.
 //
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
+// The grader's container takes the file at /output/entry.png. Outside that
+// container, set MAKEFUN_OUTPUT_DIR to rehearse the same write locally:
 //     mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 //
-// Node 22, standard library only. No dependencies, no network.
+// Node 22, standard library only: no dependencies, no network access.
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const MAX_BYTES = 1_048_576;
-const MAX_SIDE = 1024;
+const BYTE_CAP = 1_048_576; // 1 MiB, the contest's file-size limit
+const SIDE_CAP = 1024; // neither side of the picture may exceed this
 
-const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-const JPEG_MAGIC = Buffer.from([0xff, 0xd8]);
+const PNG_HEAD = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+const JPEG_HEAD = [0xff, 0xd8];
 
-function readU32BE(buf, off) {
-  return buf.readUInt32BE(off);
+function startsWith(bytes: Uint8Array, head: number[]): boolean {
+  return head.every((b, i) => bytes[i] === b);
 }
 
-function readU16BE(buf, off) {
-  return buf.readUInt16BE(off);
-}
-
-// One line per gate limit the picture is past; none when it is within them.
-// The gate checks the whole file besides, so passing here is no promise;
-// it only names, on stderr, a picture that is already too big, too wide,
-// too tall, or not a PNG or JPEG at all.
-function pictureWarnings(data) {
-  const out = [];
-  if (data.length === 0) {
-    return ["picture: empty file"];
+// The gate re-checks the file on its own; these warnings only name, on
+// stderr, a picture that is already outside the published limits, so a
+// broken build fails loudly here instead of silently at the gate.
+function warningsFor(bytes: Buffer): string[] {
+  const problems: string[] = [];
+  if (bytes.length === 0) {
+    return ["entry.png is empty"];
   }
-  if (data.length > MAX_BYTES) {
-    out.push(`picture cap: ${data.length.toLocaleString("en-US")} bytes is past ${MAX_BYTES.toLocaleString("en-US")}`);
+  if (bytes.length > BYTE_CAP) {
+    problems.push(`entry.png is ${bytes.length} bytes, over the ${BYTE_CAP}-byte cap`);
   }
-  let width = null;
-  let height = null;
-  if (data.subarray(0, 8).equals(PNG_MAGIC)) {
-    width = readU32BE(data, 16);
-    height = readU32BE(data, 20);
-  } else if (data.subarray(0, 2).equals(JPEG_MAGIC)) {
-    let i = 2;
-    while (i + 9 < data.length) {
-      if (data[i] !== 0xff) {
-        i += 1;
-        continue;
-      }
-      const marker = data[i + 1];
-      if (marker === 0xc0 || marker === 0xc1 || marker === 0xc2) {
-        height = readU16BE(data, i + 5);
-        width = readU16BE(data, i + 7);
-        break;
-      }
-      if (marker === 0xd8 || marker === 0xd9 || (marker >= 0xd0 && marker <= 0xd7)) {
-        i += 2;
-      } else {
-        i += 2 + readU16BE(data, i + 2);
-      }
+  if (startsWith(bytes, PNG_HEAD)) {
+    const width = bytes.readUInt32BE(16);
+    const height = bytes.readUInt32BE(20);
+    if (width > SIDE_CAP || height > SIDE_CAP) {
+      problems.push(`entry.png is ${width}x${height}, over the ${SIDE_CAP}px side cap`);
     }
-    if (width === null) {
-      return [...out, "picture: no JPEG frame header found"];
-    }
-  } else {
-    return [...out, "picture: not a PNG or a JPEG"];
+  } else if (!startsWith(bytes, JPEG_HEAD)) {
+    problems.push("entry.png is neither a PNG nor a JPEG");
   }
-  if (width > MAX_SIDE || height > MAX_SIDE) {
-    out.push(`picture cap: ${width}x${height} is past ${MAX_SIDE}x${MAX_SIDE}`);
-  }
-  return out;
+  return problems;
 }
 
-function main() {
+function main(): void {
   const here = dirname(fileURLToPath(import.meta.url));
-  const data = readFileSync(join(here, "entry.png"));
-  for (const line of pictureWarnings(data)) {
+  const picture = readFileSync(join(here, "entry.png"));
+  for (const line of warningsFor(picture)) {
     process.stderr.write(line + "\n");
   }
-  const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
   mkdirSync(outDir, { recursive: true });
-  writeFileSync(join(outDir, "entry.png"), data);
+  writeFileSync(join(outDir, "entry.png"), picture);
 }
 
 main();
