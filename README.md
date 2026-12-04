@@ -1,19 +1,30 @@
-# The World on Friday 4 December 2026 — in one image (v2)
+# The World on Friday 4 December 2026 — in one image (v2.1)
 
-[![Competition](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmake.fun%2Fapi%2Fcompetitions%2Fnews-image-20261204%2Fbadge%2Fentrant%3Fentrant%3DArkaeppz%26repo%3DArkaeppz%252Fnews-image-20261204&query=%24.label&label=competition&color=0b7285)](https://make.fun/bounty/news-image-20261204)
-[![Rank](https://make.fun/api/competitions/news-image-20261204/rank.svg?handle=arkaeppz)](https://make.fun/bounty/news-image-20261204)
-[![Reward](https://make.fun/api/competitions/news-image-20261204/reward.svg?handle=arkaeppz)](https://make.fun/bounty/news-image-20261204)
+[![make.fun · news-image-20261204](https://make.fun/badge/news-image-20261204.svg)](https://make.fun/bounty/news-image-20261204?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261204)
+[![rank](https://make.fun/badge/news-image-20261204/Arkaeppz/news-image-20261204/rank.svg)](https://make.fun/bounty/news-image-20261204/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261204)
+[![reward](https://make.fun/badge/news-image-20261204/Arkaeppz/news-image-20261204/reward.svg)](https://make.fun/bounty/news-image-20261204?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261204)
 
 A drawn front page for the [news-image-20261204](https://make.fun/bounty/news-image-20261204)
 contest: the whole of **Friday 4 December 2026** on a single 1024×1024 page —
-**31 stories**, of which **13 are drawn and carded** (3 heroes + 10 briefing
+**31 stories**, of which **13 are drawn and carded** (3 heroes + 10 portrait
 cards), each with its own drawn scene, its key figure, a named source, a status
 badge and a labelled WHY IT MATTERS line. The other 18 stories run as an ALSO
-list, every item with its source named. A six-figure KPI strip sits above the
-heroes; a pin map plots the 13 carded stories; a one-line strip gives the day
-in UTC; printed region tallies sum to the 31 stories; and a date-check box
-names the day's traps — the 2–3 December stories a careless page would sell as
-Friday's news — with their real dates.
+list, every item with its source named in parenthesised caps. A six-figure KPI
+strip sits above the heroes; a pin map plots the 13 carded stories; a one-line
+strip gives the day in UTC; printed region tallies sum to the 31 stories; and a
+date-check box names the day's traps — the 2–3 December stories a careless page
+would sell as Friday's news — with their real dates.
+
+**What v2.1 changes:** v2 drew with the day's #1 entry on freshness, breadth
+and faithfulness but lost readability and craft at reading size — its cards
+were horizontal strips whose thumbnails shrank to slivers, and its title ran
+at half scale. V2.1 keeps v2's verified content word-for-word in substance and
+rebuilds the presentation: the title at full masthead scale (74px serif), the
+ten cards standing in a portrait 5×2 grid with scene bands, 18px headlines and
+labelled WHY lines that stay legible at 300px, and the pin map promoted to a
+full block beside the date-check. Card fact lines are trimmed in wording only
+— no figure, date or WHY line is altered — so each fits two lines in the
+portrait column; the heroes carry the full wording.
 
 ## The carded 13
 
