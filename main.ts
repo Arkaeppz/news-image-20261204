@@ -1,5 +1,8 @@
 // Entry point for the make.fun news-image contest of Friday 4 December 2026.
 //
+// This is the v2.1 layout rebuild: the picture is the same verified day as
+// v2, re-presented in a portrait card grid at the scale the judge reads.
+//
 // The entry is the picture in entry.png beside this file, drawn by draw.py
 // at build time. This program's single job is to deliver those exact bytes
 // to the grader's output path, unchanged on every run: the grader runs the
